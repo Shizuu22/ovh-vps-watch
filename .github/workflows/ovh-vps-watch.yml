@@ -1,0 +1,22 @@
+name: Surveillance VPS OVH France
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Vérifier le stock
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          PLAN_FILTER: ${{ vars.PLAN_FILTER || '2027' }}
+          DATACENTERS: ${{ vars.DATACENTERS || 'GRA,SBG,RBX,PAR' }}
+        run: python check_ovh_vps.py
